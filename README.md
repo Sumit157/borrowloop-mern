@@ -146,6 +146,15 @@ VITE_API_URL=http://localhost:5000/api/v1
 
 Never put database credentials, JWT secrets or Cloudinary secrets in client-side variables. Use secure, HttpOnly, SameSite refresh cookies. Consider CSRF protection based on the chosen cookie and deployment setup.
 
+## Image storage and lifecycle (Phase 3)
+
+Listing photos live in `server/uploads/items/<itemId>/<uuid>.<ext>` (git-ignored). Only `server/src/utils/imageStore.js` touches the bytes, so the store can be swapped for S3/Cloudinary later without changing controllers or visibility rules.
+
+- **Write ordering:** the `items` document is saved before any file is written; if a write then fails, already-written files are deleted. A failed create/update request therefore leaves no orphan files. A crash between the DB save and the file write leaves a DB row without a file, which image delivery handles as a 404.
+- **Removal:** `PATCH /items/:id` with `removeImages` deletes each file in the same request as the DB update (best effort). A delete that fails at the OS level can leave an orphan file on disk; a periodic sweep that diffs `server/uploads/items/**` against `items.images` reclaims such files (deferred to Phase 7 hardening).
+- **Archiving:** archives keep their files (the owner can still view the listing; archived is terminal in the MVP, so no un-archive path exists).
+- **Backups:** `server/uploads/` must be backed up together with MongoDB — restoring `items.images` without the matching files produces broken images, and vice versa. Treat the database and the upload directory as one backup unit.
+
 ## MVP exclusions
 
 Do not build these unless the scope is explicitly changed:
