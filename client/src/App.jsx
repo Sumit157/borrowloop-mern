@@ -7,6 +7,8 @@ import { useAuthStore } from './store/useAuthStore.js';
 import Dashboard from './pages/Dashboard.jsx';
 import Explore from './pages/Explore.jsx';
 import MyListings from './pages/MyListings.jsx';
+import ItemDetail from './pages/ItemDetail.jsx';
+import ListingForm from './pages/ListingForm.jsx';
 import Borrowing from './pages/Borrowing.jsx';
 import Communities from './pages/Communities.jsx';
 import CommunityDetail from './pages/CommunityDetail.jsx';
@@ -32,6 +34,9 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/explore" element={<Explore />} />
           <Route path="/my-listings" element={<MyListings />} />
+          <Route path="/items/new" element={<ListingForm />} />
+          <Route path="/items/:id" element={<ItemDetail />} />
+          <Route path="/items/:id/edit" element={<ListingForm />} />
           <Route path="/borrowing" element={<Borrowing />} />
           <Route path="/communities" element={<Communities />} />
           <Route path="/communities/:id" element={<CommunityDetail />} />

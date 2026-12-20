@@ -4,7 +4,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 // Phase 4 switches this to MongoMemoryReplSet for reservation concurrency tests.
 export async function initTestApp() {
   // launchTimeout: cold starts occasionally exceed the 10s default under load.
-  const mongod = await MongoMemoryServer.create({ launchTimeout: 60000 });
+  const mongod = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
   process.env.MONGODB_URI = mongod.getUri('borrowloop');
 
   // Imported only after MONGODB_URI is set: config/env reads it at import time.
