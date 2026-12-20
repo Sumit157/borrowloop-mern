@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>BorrowLoop logo</title>
+  <desc>Two interlocking rings beside the BorrowLoop wordmark and the tagline Share more. Own less.</desc>
+  <rect width="1600" height="1000" fill="#F0F3F8"/>
+  <g transform="translate(800 340) scale(1.25)">
+    <circle cx="-45" cy="0" r="82" fill="none" stroke="#090D18" stroke-width="19"/>
+    <circle cx="45" cy="0" r="82" fill="none" stroke="#8B5CF6" stroke-width="19"/>
+    <!-- subtle over-under breaks make the linked-ring motif legible -->
+    <path d="M 15 -80 A 82 82 0 0 1 90 -12" fill="none" stroke="#F0F3F8" stroke-width="23"/>
+    <path d="M -15 80 A 82 82 0 0 1 -90 12" fill="none" stroke="#F0F3F8" stroke-width="23"/>
+    <path d="M 15 -80 A 82 82 0 0 1 90 -12" fill="none" stroke="#8B5CF6" stroke-width="19"/>
+    <path d="M -15 80 A 82 82 0 0 1 -90 12" fill="none" stroke="#090D18" stroke-width="19"/>
+  </g>
+  <text x="800" y="675" text-anchor="middle" fill="#090D18" font-family="Inter, Arial, Helvetica, sans-serif" font-size="132" font-weight="600" letter-spacing="-5">BorrowLoop</text>
+  <text x="800" y="755" text-anchor="middle" fill="#475162" font-family="Inter, Arial, Helvetica, sans-serif" font-size="43" font-weight="400" letter-spacing="1.2">Share more. Own less.</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>BorrowLoop favicon</title>
+<rect width="512" height="512" rx="112" fill="#090D18"/>
+<g transform="translate(185 256)">
+ <circle cx="-32" cy="0" r="104" fill="none" stroke="#F1F5F9" stroke-width="28"/>
+ <circle cx="32" cy="0" r="104" fill="none" stroke="#8B5CF6" stroke-width="28"/>
+ <path d="M 15 -103 A 104 104 0 0 1 133 -22" fill="none" stroke="#090D18" stroke-width="34"/>
+ <path d="M 15 -103 A 104 104 0 0 1 133 -22" fill="none" stroke="#8B5CF6" stroke-width="28"/>
+ <path d="M -15 103 A 104 104 0 0 1 -133 22" fill="none" stroke="#090D18" stroke-width="34"/>
+ <path d="M -15 103 A 104 104 0 0 1 -133 22" fill="none" stroke="#F1F5F9" stroke-width="28"/>
+</g>
+</svg>
