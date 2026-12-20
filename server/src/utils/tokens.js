@@ -2,7 +2,9 @@ import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { env } from '../config/env.js';
 
-export const ACCESS_TOKEN_TTL = '15m';
+// Overridable so token expiry can be verified end-to-end (e.g. JWT_ACCESS_TTL=3s);
+// default stays 15m.
+export const ACCESS_TOKEN_TTL = process.env.JWT_ACCESS_TTL || '15m';
 export const REFRESH_TOKEN_TTL = '30d';
 export const REFRESH_TOKEN_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 export const REFRESH_COOKIE_NAME = 'bl_refresh';
