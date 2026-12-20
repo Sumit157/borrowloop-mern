@@ -1,9 +1,19 @@
-import { Menu } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Menu, LogOut } from 'lucide-react';
 import { useUiStore } from '../../store/useUiStore.js';
+import { useAuthStore } from '../../store/useAuthStore.js';
 import logo from '../../assets/borrowloop-logo-reversed.svg';
 
 export default function Topbar() {
   const openMobileNav = useUiStore((state) => state.openMobileNav);
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await logout();
+    navigate('/login', { replace: true });
+  }
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur sm:px-6 lg:px-8">
@@ -20,7 +30,25 @@ export default function Topbar() {
         <span className="hidden text-sm text-muted lg:inline">BorrowLoop</span>
       </div>
 
-      <span className="text-xs text-muted">Not signed in</span>
+      {user ? (
+        <div className="flex items-center gap-3">
+          <Link to="/profile" className="max-w-40 truncate text-sm text-text hover:text-primary">
+            {user.name}
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-background hover:text-text"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            Log out
+          </button>
+        </div>
+      ) : (
+        <Link to="/login" className="text-sm text-primary hover:underline">
+          Log in
+        </Link>
+      )}
     </header>
   );
 }

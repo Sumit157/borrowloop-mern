@@ -26,7 +26,7 @@ export default function Sidebar() {
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
                 <span className="flex-1">{label}</span>
-                <Badge className="hidden xl:inline-flex">P{phase}</Badge>
+                {phase ? <Badge className="hidden xl:inline-flex">P{phase}</Badge> : null}
               </NavLink>
             </li>
           ))}
