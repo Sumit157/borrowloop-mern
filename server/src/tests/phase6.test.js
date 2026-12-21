@@ -75,6 +75,10 @@ describe('Phase 6 dashboard, reviews, reports and admin', () => {
     expect(reviews.body.data.count).toBe(1);
     expect(reviews.body.data.average).toBeGreaterThanOrEqual(4);
     expect(await Review.countDocuments({ borrowRequest: complete._id })).toBe(2);
+    const publicProfile = await request(app).get(`/api/v1/users/${lender.id}`).set('Authorization', `Bearer ${outsider.token}`);
+    expect(publicProfile.body.data.user).toMatchObject({ _id: lender.id, name: 'review-lender' });
+    expect(publicProfile.body.data.user).not.toHaveProperty('email');
+    expect(publicProfile.body.data.user).not.toHaveProperty('role');
   });
 
   it('scopes reports to the reporter, rejects self and duplicate pending reports, gates admin and audits moderation', async () => {

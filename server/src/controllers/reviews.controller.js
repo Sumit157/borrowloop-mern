@@ -1,6 +1,7 @@
 import BorrowRequest from '../models/BorrowRequest.js';
 import Review from '../models/Review.js';
 import mongoose from 'mongoose';
+import User from '../models/User.js';
 import { httpError } from '../utils/borrowRules.js';
 
 export async function createReview(req, res, next) {
@@ -37,6 +38,17 @@ export async function listUserReviews(req, res, next) {
     ]);
     return res.json({ success: true, data: { reviews, average: aggregate[0]?.average ?? null,
       count: aggregate[0]?.count ?? 0, page, limit, total, pages: Math.ceil(total / limit) } });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function getPublicUser(req, res, next) {
+  try {
+    const user = await User.findOne({ _id: req.params.id, isActive: true })
+      .select('name avatar bio createdAt').lean();
+    if (!user) throw httpError(404, 'User not found');
+    return res.json({ success: true, data: { user } });
   } catch (error) {
     return next(error);
   }

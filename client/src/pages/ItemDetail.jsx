@@ -114,7 +114,7 @@ export default function ItemDetail() {
         <div>
           <h1 className="text-2xl font-semibold text-text">{item.title}</h1>
           <p className="mt-1 text-sm text-muted">
-            Listed by {item.owner?.name} · {item.community?.name}
+            Listed by <Link to={`/users/${item.owner?._id}`} className="text-primary hover:underline">{item.owner?.name}</Link> · {item.community?.name}
           </p>
         </div>
         <div className="flex items-center gap-2">
