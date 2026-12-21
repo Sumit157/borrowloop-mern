@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api.js';
 import { apiError } from '../../utils/apiError.js';
+import { emitVisiEvent } from '../visi/VisiEventHandler.js';
 import Card from '../common/Card.jsx';
 import Button from '../common/Button.jsx';
 import { agreedLabel, estimateAmount } from './statusMeta.js';
@@ -53,6 +54,8 @@ export default function BorrowRequestForm({ item, onCreated }) {
     setSubmitting(true);
     try {
       const { data } = await api.post('/borrow-requests', { item: item._id, startDate, endDate });
+      // Feelings only ever come from success callbacks.
+      emitVisiEvent('request-submitted');
       setCreated(data.data.request);
       if (onCreated) onCreated(data.data.request);
     } catch (err) {

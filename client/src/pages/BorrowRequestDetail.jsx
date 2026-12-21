@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../services/api.js';
 import { apiError } from '../utils/apiError.js';
+import { emitVisiEvent } from '../components/visi/VisiEventHandler.js';
 import { useAuthStore } from '../store/useAuthStore.js';
 import Card from '../components/common/Card.jsx';
 import Badge from '../components/common/Badge.jsx';
@@ -58,6 +59,8 @@ export default function BorrowRequestDetail() {
     setActionError('');
     try {
       await api.patch(`/borrow-requests/${id}/${action}`);
+      // Only a successful approval reads as delight (Phase 5 event mapping).
+      if (action === 'approve') emitVisiEvent('request-approved');
       load();
     } catch (err) {
       setActionError(apiError(err, 'Unable to update this request.').message);

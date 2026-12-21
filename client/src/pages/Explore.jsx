@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../services/api.js';
 import { apiError } from '../utils/apiError.js';
+import { sanitizeSearch } from '../services/actionGuard.js';
 import Card from '../components/common/Card.jsx';
 import Button from '../components/common/Button.jsx';
 import Input from '../components/common/Input.jsx';
@@ -30,19 +31,46 @@ const EMPTY_FILTERS = {
   availableNow: false,
 };
 
+// URL query values are untrusted: search is stripped/capped (same helper the
+// assistant guard uses) and the category must be one of the known options,
+// otherwise it is ignored (requirement 8).
+const VALID_CATEGORIES = new Set(CATEGORY_OPTIONS.map(([value]) => value));
+
 export default function Explore() {
   const navigate = useNavigate();
+  // D5.2: filters initialise from the URL (deep links, assistant search).
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get('search') ?? '';
+  const urlCategory = searchParams.get('category') ?? '';
+  const initialSearch = sanitizeSearch(urlSearch) ?? '';
+  const initialCategory = VALID_CATEGORIES.has(urlCategory) ? urlCategory : '';
+
   // Text inputs apply on submit (like Communities search) so typing never refetches.
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [cityInput, setCityInput] = useState('');
   const [areaInput, setAreaInput] = useState('');
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState({ ...EMPTY_FILTERS, search: initialSearch, category: initialCategory });
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [communities, setCommunities] = useState([]);
+
+  // URL -> state sync for later navigations (assistant search while already
+  // on Explore). Deps are the URL values only, so local filter edits, which
+  // never touch the URL, cannot loop.
+  useEffect(() => {
+    const nextSearch = sanitizeSearch(urlSearch) ?? '';
+    const nextCategory = VALID_CATEGORIES.has(urlCategory) ? urlCategory : '';
+    setFilters((current) =>
+      current.search === nextSearch && current.category === nextCategory
+        ? current
+        : { ...current, search: nextSearch, category: nextCategory }
+    );
+    setSearch((current) => (current === nextSearch ? current : nextSearch));
+    setPage(1);
+  }, [urlSearch, urlCategory]);
 
   useEffect(() => {
     // Filter dropdown only; failures here must not break the page.

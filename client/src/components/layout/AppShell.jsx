@@ -6,6 +6,7 @@ import MobileNav from './MobileNav.jsx';
 import { useUiStore } from '../../store/useUiStore.js';
 import { useAuthStore } from '../../store/useAuthStore.js';
 import { useNotificationsStore } from '../../store/useNotificationsStore.js';
+import VisiProvider from '../visi/VisiProvider.jsx';
 
 export default function AppShell() {
   const mobileNavOpen = useUiStore((state) => state.mobileNavOpen);
@@ -37,6 +38,9 @@ export default function AppShell() {
       </div>
 
       {mobileNavOpen ? <MobileNav /> : null}
+
+      {/* Companion: bottom-right, z-30 so the z-40 mobile nav always wins. */}
+      <VisiProvider />
     </div>
   );
 }

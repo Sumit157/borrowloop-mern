@@ -9,4 +9,18 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+// Additive: surfaces recoverable API failures to the Visi companion as an
+// event (registered before useAuthStore's refresh interceptor, which runs
+// later in the chain and still sees every error). 401s are skipped — they
+// belong to the auth refresh flow, which may resolve them silently.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status !== 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('borrowloop:visi', { detail: { name: 'api-error' } }));
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default api;
