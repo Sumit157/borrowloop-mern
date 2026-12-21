@@ -92,14 +92,6 @@ Evidence:
 - `evidence/code0/05-authentication-review-request-and-inspection.webp`
 - `evidence/code0/06-authentication-review-findings.webp`
 
-The captured Code0 session used the OpenRouter provider. These screenshots document analysis and review activity, not code changes. Suggested changes should be independently checked before implementation.
-
 ## Application screenshots
 
 The `evidence/application/` directory contains screenshots of the local login, dashboard, marketplace discovery, borrowing and communities screens.
-
-## Submission notes
-
-- **Repository:** https://github.com/Sumit157/borrowloop-mern
-- This is a local development submission. It does not claim a public production deployment.
-- Screenshots are supporting evidence and do not replace source code or test results.
