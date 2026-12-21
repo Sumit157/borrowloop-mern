@@ -2,7 +2,7 @@ import { env } from '../config/env.js';
 
 // Central handler for every error thrown in routes/controllers.
 // In production a 500 never leaks the internal message or stack.
-export default function errorHandler(err, req, res, next) {
+export default function errorHandler(err, req, res, _next) {
   const status = err.status || err.statusCode || 500;
 
   if (status >= 500) {

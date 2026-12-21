@@ -4,7 +4,11 @@ import { fileURLToPath } from 'node:url';
 
 // Storage abstraction: only this file knows where bytes live. To move to S3/GCS
 // later, replace these three functions; controllers and visibility rules stay unchanged.
-const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../../uploads/items');
+const ROOT = path.resolve(
+  process.env.BORROWLOOP_UPLOAD_DIR ||
+    path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../../uploads'),
+  'items',
+);
 
 const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 

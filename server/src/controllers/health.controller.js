@@ -11,3 +11,16 @@ export function getHealth(req, res) {
     },
   });
 }
+
+export function getLiveness(req, res) {
+  res.json({ success: true, data: { status: 'ok' } });
+}
+
+export function getReadiness(req, res) {
+  const database = getDbStatus();
+  const ready = database === 'connected';
+  res.status(ready ? 200 : 503).json({
+    success: ready,
+    data: { status: ready ? 'ready' : 'not_ready', database },
+  });
+}

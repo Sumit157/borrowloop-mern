@@ -35,6 +35,21 @@ if (Number.isNaN(env.port)) {
   throw new Error(`Invalid PORT: "${process.env.PORT}" must be a number`);
 }
 
+if (!Number.isInteger(env.port) || env.port < 1 || env.port > 65535) {
+  throw new Error('PORT must be an integer between 1 and 65535');
+}
+
+if (!['development', 'test', 'production'].includes(env.nodeEnv)) {
+  throw new Error('NODE_ENV must be development, test, or production');
+}
+
+try {
+  const clientUrl = new URL(env.clientUrl);
+  if (!['http:', 'https:'].includes(clientUrl.protocol)) throw new Error();
+} catch {
+  throw new Error('CLIENT_URL must be an absolute HTTP or HTTPS URL');
+}
+
 // Fail fast outside tests: an unset secret would silently sign guessable tokens.
 if (!env.isTest && (!env.jwtAccessSecret || !env.jwtRefreshSecret)) {
   throw new Error(

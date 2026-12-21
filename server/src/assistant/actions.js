@@ -38,6 +38,7 @@ const MAX_QUERY_LEN = 80;
 export function sanitizeSearch(value) {
   if (typeof value !== 'string') return null;
   const cleaned = value
+    // eslint-disable-next-line no-control-regex -- Control characters are removed before search text is used.
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()

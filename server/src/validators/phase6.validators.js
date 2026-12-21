@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const id = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
-const page = z.coerce.number().int().min(1).default(1);
+const page = z.coerce.number().int().min(1).max(10000).default(1);
 const limit = z.coerce.number().int().min(1).max(50).default(12);
 
 export const reviewCreateSchema = z.object({

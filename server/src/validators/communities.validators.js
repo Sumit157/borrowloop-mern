@@ -6,7 +6,7 @@ const objectId = z
   .refine((value) => mongoose.isValidObjectId(value), { message: 'Invalid id' });
 
 const pagination = {
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12),
 };
 

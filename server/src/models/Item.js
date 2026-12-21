@@ -72,7 +72,7 @@ const itemSchema = new mongoose.Schema(
 );
 
 itemSchema.index({ status: 1, createdAt: -1 }); // default discovery sort
-itemSchema.index({ owner: 1, status: 1 }); // my-listings
-itemSchema.index({ community: 1, status: 1 }); // community filter
+itemSchema.index({ owner: 1, status: 1, createdAt: -1 }); // my-listings and newest sort
+itemSchema.index({ community: 1, status: 1, createdAt: -1 }); // community filter and newest sort
 
 export default mongoose.model('Item', itemSchema);

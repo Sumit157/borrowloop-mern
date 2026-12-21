@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { initTestApp } from './testApp.js';
-import User from '../models/User.js';
 import Community from '../models/Community.js';
 import Item from '../models/Item.js';
 import BorrowRequest from '../models/BorrowRequest.js';

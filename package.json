@@ -12,9 +12,20 @@
     "dev:server": "npm run dev --workspace server",
     "dev:client": "npm run dev --workspace client",
     "build": "npm run build --workspace client",
-    "test": "npm test --workspace server && npm test --workspace client"
+    "test": "npm test --workspace server && npm test --workspace client",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "lint": "eslint .",
+    "format:check": "prettier --check README.md package.json client/package.json .prettierrc.json eslint.config.mjs playwright.config.mjs tests/e2e/local-demo.spec.js tests/e2e/local-stack.mjs client/vitest.config.js client/src/components/auth/routeGuards.test.jsx client/src/pages/Login.test.jsx",
+    "format": "prettier --write README.md package.json client/package.json .prettierrc.json eslint.config.mjs playwright.config.mjs tests/e2e/local-demo.spec.js tests/e2e/local-stack.mjs client/vitest.config.js client/src/components/auth/routeGuards.test.jsx client/src/pages/Login.test.jsx"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^9.2.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
   }
 }

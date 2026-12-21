@@ -110,12 +110,9 @@ describe('POST /api/v1/communities', () => {
 });
 
 describe('GET /api/v1/communities', () => {
-  let cameraCommunity;
-  let tripodCommunity;
-
   beforeAll(async () => {
-    cameraCommunity = await createCommunity(userOne.token, { name: 'Camera Club Pune' });
-    tripodCommunity = await createCommunity(userOne.token, { name: 'Tripod Society', type: 'neighbourhood', city: 'Mumbai' });
+    await createCommunity(userOne.token, { name: 'Camera Club Pune' });
+    await createCommunity(userOne.token, { name: 'Tripod Society', type: 'neighbourhood', city: 'Mumbai' });
   });
 
   it('returns items with memberCount and myStatus', async () => {

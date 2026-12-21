@@ -3,6 +3,7 @@ import { INTENTS } from '../assistant/intents.js';
 
 // C0/C1 control characters are rejected outright; other text is capped tight
 // because nothing here is persisted or rendered as HTML.
+// eslint-disable-next-line no-control-regex -- The regex intentionally detects forbidden control characters.
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 
 function boundedText(max) {
@@ -33,7 +34,7 @@ export const assistantRequestSchema = z.object({
       z.object({
         role: z.enum(['user', 'assistant']),
         text: z.string().max(300),
-      })
+      }),
     )
     .max(6)
     .optional(),

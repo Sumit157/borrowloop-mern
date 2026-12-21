@@ -31,3 +31,6 @@ Thumbs.db
 
 # Test output
 coverage/
+playwright-report/
+test-results/
+local-backups/

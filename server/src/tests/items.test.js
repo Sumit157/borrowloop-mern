@@ -309,6 +309,9 @@ describe('GET /api/v1/items discovery', () => {
 
     const zeroPage = await request(app).get('/api/v1/items').query({ page: 0 }).set('Authorization', `Bearer ${userToken}`);
     expect(zeroPage.status).toBe(400);
+
+    const excessivePage = await request(app).get('/api/v1/items').query({ page: 10001 }).set('Authorization', `Bearer ${userToken}`);
+    expect(excessivePage.status).toBe(400);
   });
 
   it('never returns unavailable or archived listings', async () => {

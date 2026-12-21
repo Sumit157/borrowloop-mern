@@ -13,6 +13,7 @@ const MODEL_INTENT_HINT = `Reply with JSON only: {"intent":"<one of ${INTENTS.jo
 
 function sanitizeText(value, max) {
   if (typeof value !== 'string') return null;
+  // eslint-disable-next-line no-control-regex -- Model output is scrubbed before it reaches UI text.
   const cleaned = value.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
   return cleaned || null;
 }
