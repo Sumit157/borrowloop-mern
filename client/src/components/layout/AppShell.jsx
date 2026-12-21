@@ -4,16 +4,26 @@ import Sidebar from './Sidebar.jsx';
 import Topbar from './Topbar.jsx';
 import MobileNav from './MobileNav.jsx';
 import { useUiStore } from '../../store/useUiStore.js';
+import { useAuthStore } from '../../store/useAuthStore.js';
+import { useNotificationsStore } from '../../store/useNotificationsStore.js';
 
 export default function AppShell() {
   const mobileNavOpen = useUiStore((state) => state.mobileNavOpen);
   const closeMobileNav = useUiStore((state) => state.closeMobileNav);
+  const user = useAuthStore((state) => state.user);
+  const refreshUnread = useNotificationsStore((state) => state.refresh);
   const { pathname } = useLocation();
 
   // Close the drawer on navigation so it never covers the target page.
   useEffect(() => {
     closeMobileNav();
   }, [pathname, closeMobileNav]);
+
+  // Seed the Topbar unread badge once the session is known (and again when
+  // the notifications page opens, which resyncs from its own fetch).
+  useEffect(() => {
+    if (user) refreshUnread();
+  }, [user, pathname, refreshUnread]);
 
   return (
     <div className="min-h-screen bg-background text-text">

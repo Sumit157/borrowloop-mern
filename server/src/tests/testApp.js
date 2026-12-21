@@ -1,11 +1,18 @@
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { MongoMemoryReplSet } from 'mongodb-memory-server';
 
-// Plain standalone mongod: Phase 2 needs no transactions.
-// Phase 4 switches this to MongoMemoryReplSet for reservation concurrency tests.
+// Single-node replica set: Phase 4 needs real MongoDB transactions for the
+// reservation/transition tests. The standalone path (local dev) is exercised
+// separately by forcing BORROW_FORCE_NO_TXN=1 in specific tests.
 export async function initTestApp() {
-  // launchTimeout: cold starts occasionally exceed the 10s default under load.
-  const mongod = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
-  process.env.MONGODB_URI = mongod.getUri('borrowloop');
+  // launchTimeout: cold starts occasionally exceed the 10s default under
+  // load; replica-set initiation adds election time on top.
+  // storageEngine: transactions require WiredTiger (ephemeralForTest has no
+  // transaction support), so it must be explicit here.
+  const replSet = await MongoMemoryReplSet.create({
+    instanceOpts: [{ launchTimeout: 60000 }],
+    replSet: { count: 1, storageEngine: 'wiredTiger' },
+  });
+  process.env.MONGODB_URI = replSet.getUri('borrowloop');
 
   // Imported only after MONGODB_URI is set: config/env reads it at import time.
   const { default: app } = await import('../app.js');
@@ -18,7 +25,7 @@ export async function initTestApp() {
     app,
     async cleanup() {
       await db.disconnectMongo();
-      await mongod.stop();
+      await replSet.stop();
     },
   };
 }

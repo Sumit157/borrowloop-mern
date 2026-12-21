@@ -33,6 +33,19 @@ const pricingSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Active reservations: ranges exist only while a request is in a
+// reservation-holding status (approved -> disputed); terminal states pull
+// their range. The overlap predicate on this array is the concurrency guard
+// for approvals — see utils/borrowRules.js claimReservation().
+const reservedRangeSchema = new mongoose.Schema(
+  {
+    start: { type: Date, required: true },
+    end: { type: Date, required: true },
+    request: { type: mongoose.Schema.Types.ObjectId, ref: 'BorrowRequest', required: true },
+  },
+  { _id: false }
+);
+
 const itemSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, minlength: 3, maxlength: 100 },
@@ -51,6 +64,7 @@ const itemSchema = new mongoose.Schema(
       startDate: { type: Date, required: true },
       endDate: { type: Date, required: true },
     },
+    reservedRanges: { type: [reservedRangeSchema], default: [] },
     borrowingRules: { type: String, trim: true, maxlength: 500, default: '' },
     status: { type: String, enum: ['available', 'unavailable', 'archived'], default: 'available' },
   },

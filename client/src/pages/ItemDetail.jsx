@@ -10,6 +10,20 @@ import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import ErrorState from '../components/common/ErrorState.jsx';
 import AuthImage from '../components/items/AuthImage.jsx';
 import { priceLabel } from '../components/items/ItemCard.jsx';
+import BorrowRequestForm from '../components/borrowing/BorrowRequestForm.jsx';
+import { STATUS_META } from '../components/borrowing/statusMeta.js';
+
+// States where the borrower already has a live request: the form is replaced
+// by an indicator (the server would reject a duplicate pending request anyway).
+const ACTIVE_REQUEST_STATES = new Set([
+  'pending',
+  'approved',
+  'handover_confirmed',
+  'borrowed',
+  'return_requested',
+  'overdue',
+  'disputed',
+]);
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -24,6 +38,8 @@ export default function ItemDetail() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(0);
   const [actionError, setActionError] = useState('');
+  const [myRequest, setMyRequest] = useState(null);
+  const [requestCheckDone, setRequestCheckDone] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -40,6 +56,26 @@ export default function ItemDetail() {
   }, [load]);
 
   const isOwner = item?.owner?._id === currentUser?._id;
+
+  // Non-owners: find out whether they already have a request for this item so
+  // the page can show it instead of the form. Best-effort — on failure the
+  // form still shows and the server validates any submission.
+  useEffect(() => {
+    if (!item || isOwner) return undefined;
+    let cancelled = false;
+    api
+      .get('/borrow-requests/sent', { params: { item: id, limit: 1 } })
+      .then(({ data }) => {
+        if (!cancelled) setMyRequest(data.data.requests[0] ?? null);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setRequestCheckDone(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [item, isOwner, id]);
 
   async function handleArchive() {
     if (!window.confirm('Archive this listing? It will no longer appear in discovery.')) return;
@@ -173,6 +209,27 @@ export default function ItemDetail() {
                   <p className="text-sm text-muted">This listing is archived.</p>
                 )}
               </div>
+            </Card>
+          ) : myRequest && ACTIVE_REQUEST_STATES.has(myRequest.status) ? (
+            <Card>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-medium text-text">Your request</h2>
+                <Badge variant={(STATUS_META[myRequest.status] ?? STATUS_META.pending).variant}>
+                  {(STATUS_META[myRequest.status] ?? STATUS_META.pending).label}
+                </Badge>
+              </div>
+              <p className="mt-2 text-sm text-muted">
+                You already have a request for this listing. Track handover and return from its page.
+              </p>
+              <Link to={`/borrowing/${myRequest._id}`} className="mt-3 inline-block text-sm text-primary hover:underline">
+                View request →
+              </Link>
+            </Card>
+          ) : item.status === 'available' && requestCheckDone ? (
+            <BorrowRequestForm item={item} />
+          ) : requestCheckDone ? (
+            <Card>
+              <p className="text-sm text-muted">This listing cannot accept new requests right now.</p>
             </Card>
           ) : null}
         </div>

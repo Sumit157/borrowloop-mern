@@ -1,13 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, LogOut } from 'lucide-react';
+import { Menu, LogOut, Bell } from 'lucide-react';
 import { useUiStore } from '../../store/useUiStore.js';
 import { useAuthStore } from '../../store/useAuthStore.js';
+import { useNotificationsStore } from '../../store/useNotificationsStore.js';
 import logo from '../../assets/borrowloop-logo-reversed.svg';
 
 export default function Topbar() {
   const openMobileNav = useUiStore((state) => state.openMobileNav);
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const unreadCount = useNotificationsStore((state) => state.unreadCount);
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -32,6 +34,21 @@ export default function Topbar() {
 
       {user ? (
         <div className="flex items-center gap-3">
+          <Link
+            to="/notifications"
+            aria-label={`Notifications (${unreadCount} unread)`}
+            className="relative rounded-lg p-2 text-muted transition-colors hover:bg-background hover:text-text"
+          >
+            <Bell className="size-5" aria-hidden="true" />
+            {unreadCount > 0 ? (
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white"
+              >
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            ) : null}
+          </Link>
           <Link to="/profile" className="max-w-40 truncate text-sm text-text hover:text-primary">
             {user.name}
           </Link>

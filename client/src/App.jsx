@@ -10,6 +10,7 @@ import MyListings from './pages/MyListings.jsx';
 import ItemDetail from './pages/ItemDetail.jsx';
 import ListingForm from './pages/ListingForm.jsx';
 import Borrowing from './pages/Borrowing.jsx';
+import BorrowRequestDetail from './pages/BorrowRequestDetail.jsx';
 import Communities from './pages/Communities.jsx';
 import CommunityDetail from './pages/CommunityDetail.jsx';
 import Notifications from './pages/Notifications.jsx';
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/items/:id" element={<ItemDetail />} />
           <Route path="/items/:id/edit" element={<ListingForm />} />
           <Route path="/borrowing" element={<Borrowing />} />
+          <Route path="/borrowing/:id" element={<BorrowRequestDetail />} />
           <Route path="/communities" element={<Communities />} />
           <Route path="/communities/:id" element={<CommunityDetail />} />
           <Route path="/notifications" element={<Notifications />} />
