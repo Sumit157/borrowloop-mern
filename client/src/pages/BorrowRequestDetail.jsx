@@ -9,6 +9,7 @@ import Badge from '../components/common/Badge.jsx';
 import Button from '../components/common/Button.jsx';
 import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import ErrorState from '../components/common/ErrorState.jsx';
+import ReportForm from '../components/common/ReportForm.jsx';
 import {
   ACTION_LABELS,
   STATUS_META,
@@ -37,6 +38,10 @@ export default function BorrowRequestDetail() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [actionError, setActionError] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewMessage, setReviewMessage] = useState('');
+  const [reviewed, setReviewed] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -67,6 +72,14 @@ export default function BorrowRequestDetail() {
     } finally {
       setBusy('');
     }
+  }
+
+  async function submitReview(event) {
+    event.preventDefault();
+    try {
+      await api.post('/reviews', { borrowRequest: id, rating: Number(reviewRating), comment: reviewComment });
+      setReviewed(true); setReviewMessage('Review submitted.');
+    } catch (err) { setReviewMessage(apiError(err, 'Unable to submit review.').message); }
   }
 
   if (loading) return <LoadingSpinner label="Loading request..." />;
@@ -200,6 +213,23 @@ export default function BorrowRequestDetail() {
             </p>
           </Card>
 
+          {request.status === 'completed' ? <Card>
+            <h2 className="font-medium text-text">Review your transaction partner</h2>
+            {reviewed ? <p role="status" className="mt-2 text-sm text-success">{reviewMessage}</p> : <form onSubmit={submitReview} className="mt-3 space-y-3">
+              <label className="block text-sm text-text">Rating
+                <select value={reviewRating} onChange={(e) => setReviewRating(e.target.value)} className="ml-2 rounded border border-border bg-background p-2">
+                  {[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} / 5</option>)}
+                </select>
+              </label>
+              <label className="block text-sm text-text">Comment (1–500 characters)
+                <textarea required minLength={1} maxLength={500} value={reviewComment} onChange={(e) => setReviewComment(e.target.value)}
+                  className="mt-1 w-full rounded border border-border bg-background p-2" />
+              </label>
+              <Button type="submit">Submit review</Button>
+              {reviewMessage ? <p role="status" className="text-sm text-muted">{reviewMessage}</p> : null}
+            </form>}
+          </Card> : null}
+
           <Card>
             <h2 className="font-medium text-text">Notifications</h2>
             <p className="mt-2 text-sm text-muted">
@@ -208,6 +238,7 @@ export default function BorrowRequestDetail() {
                 Open notifications
               </Link>
             </p>
+            {role === 'borrower' ? <ReportForm targetType="user" targetId={request.lender?._id} /> : <ReportForm targetType="user" targetId={request.borrower?._id} />}
           </Card>
         </div>
       </div>

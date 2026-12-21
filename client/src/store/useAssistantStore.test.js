@@ -1,11 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../services/api.js', () => ({
-  default: { post: vi.fn() },
+  default: {
+    post: vi.fn(),
+    interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } },
+  },
 }));
 
 import api from '../services/api.js';
 import { useAssistantStore } from './useAssistantStore.js';
+import { useAuthStore } from './useAuthStore.js';
 
 const GOOD_REPLY = {
   intent: 'SEARCH_ITEMS',
@@ -22,8 +26,15 @@ function resetStore() {
 }
 
 beforeEach(resetStore);
+beforeEach(() => useAuthStore.setState({ status: 'ready', user: { _id: 'user-1' }, accessToken: 'token' }));
 
 describe('send', () => {
+  it('does not post until auth bootstrap is ready', async () => {
+    useAuthStore.setState({ status: 'loading', user: null, accessToken: null });
+    await expect(useAssistantStore.getState().send('find a camera', '/dashboard')).resolves.toBeNull();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
   it('appends both messages and returns the response with a validated action', async () => {
     api.post.mockResolvedValue({ data: { data: GOOD_REPLY } });
 

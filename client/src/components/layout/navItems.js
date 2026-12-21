@@ -1,4 +1,4 @@
-import { LayoutDashboard, Search, Package, ArrowLeftRight, Users, Bell, User } from 'lucide-react';
+import { LayoutDashboard, Search, Package, ArrowLeftRight, Users, Bell, User, Shield } from 'lucide-react';
 
 export const navItems = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, phase: 6 },
@@ -8,4 +8,5 @@ export const navItems = [
   { label: 'Communities', to: '/communities', icon: Users },
   { label: 'Notifications', to: '/notifications', icon: Bell },
   { label: 'Profile', to: '/profile', icon: User },
+  { label: 'Admin', to: '/admin', icon: Shield, adminOnly: true },
 ];

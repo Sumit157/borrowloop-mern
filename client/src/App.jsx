@@ -15,6 +15,8 @@ import Communities from './pages/Communities.jsx';
 import CommunityDetail from './pages/CommunityDetail.jsx';
 import Notifications from './pages/Notifications.jsx';
 import Profile from './pages/Profile.jsx';
+import Admin from './pages/Admin.jsx';
+import AdminRoute from './components/auth/AdminRoute.jsx';
 import Onboarding from './pages/Onboarding.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
@@ -44,6 +46,7 @@ export default function App() {
           <Route path="/communities/:id" element={<CommunityDetail />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/profile" element={<Profile />} />
+          <Route element={<AdminRoute />}><Route path="/admin" element={<Admin />} /></Route>
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>

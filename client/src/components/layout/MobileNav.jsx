@@ -3,9 +3,12 @@ import { X } from 'lucide-react';
 import { navItems } from './navItems.js';
 import { useUiStore } from '../../store/useUiStore.js';
 import logo from '../../assets/borrowloop-logo-reversed.svg';
+import { useAuthStore } from '../../store/useAuthStore.js';
 
 export default function MobileNav() {
   const closeMobileNav = useUiStore((state) => state.closeMobileNav);
+  const role = useAuthStore((state) => state.user?.role);
+  const visibleItems = navItems.filter((item) => !item.adminOnly || role === 'admin');
 
   return (
     <div className="fixed inset-0 z-40 lg:hidden">
@@ -30,7 +33,7 @@ export default function MobileNav() {
 
         <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Mobile navigation">
           <ul className="flex flex-col gap-1">
-            {navItems.map(({ label, to, icon: Icon }) => (
+            {visibleItems.map(({ label, to, icon: Icon }) => (
               <li key={to}>
                 <NavLink
                   to={to}

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/useAuthStore.js';
+import api from '../services/api.js';
 import { apiError } from '../utils/apiError.js';
 import Card from '../components/common/Card.jsx';
 import Button from '../components/common/Button.jsx';
@@ -18,6 +19,26 @@ export default function Profile() {
   const [formError, setFormError] = useState('');
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [reviewData, setReviewData] = useState(null);
+  const [myReports, setMyReports] = useState([]);
+  const [loadError, setLoadError] = useState('');
+  const [reviewPage, setReviewPage] = useState(1);
+  const [reportPage, setReportPage] = useState(1);
+  const [reportPages, setReportPages] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      api.get(`/users/${user?._id}/reviews`, { params: { page: reviewPage } }),
+      api.get('/reports/mine', { params: { page: reportPage } }),
+    ]).then(([reviews, reports]) => {
+      if (!cancelled) {
+        setReviewData(reviews.data.data);
+        setMyReports(reports.data.data.reports);
+        setReportPages(reports.data.data.pages);
+      }
+    }).catch((error) => { if (!cancelled) setLoadError(apiError(error, 'Unable to load profile activity.').message); });
+    return () => { cancelled = true; };
+  }, [user?._id, reviewPage, reportPage]);
 
   function handleChange(event) {
     setSaved(false);
@@ -121,6 +142,30 @@ export default function Profile() {
             </p>
           </div>
         </div>
+      </Card>
+      <Card className="mt-4">
+        <h2 className="font-medium text-text">Reviews</h2>
+        <p className="mt-1 text-sm text-muted">{reviewData?.count ? `${reviewData.average.toFixed(1)} / 5 · ${reviewData.count} reviews` : 'No reviews yet.'}</p>
+        <ul className="mt-2 space-y-2">{reviewData?.reviews.map((review) => <li key={review._id} className="rounded border border-border p-3 text-sm">
+          <strong>{review.rating}/5</strong> — {review.comment}<span className="block text-xs text-muted">By {review.reviewer?.name}</span>
+        </li>)}</ul>
+        {reviewData?.pages > 1 ? <div className="mt-3 flex items-center gap-2">
+          <Button variant="ghost" disabled={reviewPage <= 1} onClick={() => setReviewPage((p) => p - 1)}>Previous reviews</Button>
+          <span className="text-xs text-muted">Page {reviewPage} of {reviewData.pages}</span>
+          <Button variant="ghost" disabled={reviewPage >= reviewData.pages} onClick={() => setReviewPage((p) => p + 1)}>More reviews</Button>
+        </div> : null}
+      </Card>
+      <Card className="mt-4">
+        <h2 className="font-medium text-text">Your reports</h2>
+        {loadError ? <p role="alert" className="mt-2 text-sm text-danger">{loadError}</p> : null}
+        {myReports.length ? <ul className="mt-2 space-y-2">{myReports.map((report) => <li key={report._id} className="rounded border border-border p-3 text-sm">
+          {report.targetType} · {report.reason} <span className="ml-2 text-muted">Status: {report.status}</span>
+        </li>)}</ul> : <p className="mt-1 text-sm text-muted">No reports submitted.</p>}
+        {reportPages > 1 ? <div className="mt-3 flex items-center gap-2">
+          <Button variant="ghost" disabled={reportPage <= 1} onClick={() => setReportPage((p) => p - 1)}>Previous reports</Button>
+          <span className="text-xs text-muted">Page {reportPage} of {reportPages}</span>
+          <Button variant="ghost" disabled={reportPage >= reportPages} onClick={() => setReportPage((p) => p + 1)}>More reports</Button>
+        </div> : null}
       </Card>
     </div>
   );

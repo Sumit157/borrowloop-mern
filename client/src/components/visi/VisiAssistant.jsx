@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Send, X, Bot } from 'lucide-react';
 import { useAssistantStore } from '../../store/useAssistantStore.js';
+import { useAuthStore } from '../../store/useAuthStore.js';
 import { buildTarget } from '../../services/actionGuard.js';
 import VisiMessage from './VisiMessage.jsx';
 import VisiSuggestions from './VisiSuggestions.jsx';
@@ -25,6 +26,7 @@ export default function VisiAssistant() {
   const status = useAssistantStore((state) => state.status);
   const error = useAssistantStore((state) => state.error);
   const send = useAssistantStore((state) => state.send);
+  const authReady = useAuthStore((state) => state.status === 'ready');
 
   const [draft, setDraft] = useState('');
   const inputRef = useRef(null);
@@ -47,7 +49,7 @@ export default function VisiAssistant() {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [messages, status]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !authReady) return null;
 
   async function submit(text) {
     const message = String(text ?? '').trim();
@@ -141,7 +143,7 @@ export default function VisiAssistant() {
         />
         <button
           type="submit"
-          disabled={status === 'thinking' || !draft.trim()}
+          disabled={!authReady || status === 'thinking' || !draft.trim()}
           aria-label="Send message"
           className="rounded-lg bg-primary p-2.5 text-white transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -157,12 +159,14 @@ export default function VisiAssistant() {
 export function VisiToggleButton() {
   const isOpen = useAssistantStore((state) => state.isOpen);
   const toggle = useAssistantStore((state) => state.toggle);
+  const authReady = useAuthStore((state) => state.status === 'ready');
 
   return (
     <button
       id="visi-toggle"
       type="button"
       onClick={toggle}
+      disabled={!authReady}
       aria-expanded={isOpen}
       aria-controls="visi-assistant-panel"
       aria-label={isOpen ? 'Close assistant' : 'Open assistant'}

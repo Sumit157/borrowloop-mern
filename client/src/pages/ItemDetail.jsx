@@ -11,6 +11,7 @@ import ErrorState from '../components/common/ErrorState.jsx';
 import AuthImage from '../components/items/AuthImage.jsx';
 import { priceLabel } from '../components/items/ItemCard.jsx';
 import BorrowRequestForm from '../components/borrowing/BorrowRequestForm.jsx';
+import ReportForm from '../components/common/ReportForm.jsx';
 import { STATUS_META } from '../components/borrowing/statusMeta.js';
 
 // States where the borrower already has a live request: the form is replaced
@@ -191,6 +192,8 @@ export default function ItemDetail() {
               </p>
             </Card>
           ) : null}
+
+          {!isOwner ? <Card><ReportForm targetType="item" targetId={item._id} /></Card> : null}
 
           {isOwner ? (
             <Card>

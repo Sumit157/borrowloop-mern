@@ -3,6 +3,7 @@ import api from '../services/api.js';
 import { apiError } from '../utils/apiError.js';
 import { validateAssistantAction } from '../services/actionGuard.js';
 import { emitVisiEvent } from '../components/visi/VisiEventHandler.js';
+import { useAuthStore } from './useAuthStore.js';
 
 // Speak-animation length after a reply lands (seconds to idle).
 const SPEAK_SECONDS = 2500;
@@ -35,7 +36,7 @@ export const useAssistantStore = create((set, get) => ({
 
   async send(text, page) {
     const message = String(text ?? '').trim();
-    if (!message || get().status === 'thinking') return null;
+    if (!message || get().status === 'thinking' || useAuthStore.getState().status !== 'ready') return null;
 
     // History is the conversation BEFORE this turn, so the current message
     // never appears twice in the payload. Server contract: at most 6 turns,
